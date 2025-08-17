@@ -81,6 +81,12 @@ const app = express();
 await connectDB();
 
 // ✅ Allowed origins (frontend ka domain + local dev)
+// const allowedOrigins = [
+//   "http://localhost:5173",   // vite local
+//   "http://localhost:5183",   // tera current local port
+//   "https://bg-remover-mern-wk76.vercel.app", // vercel frontend
+//   "https://bg-remover-mern-x4gm.vercel.app"  // agar dusra domain use kare
+// ];
 const allowedOrigins = [
   "http://localhost:5173",   // vite local
   "https://bg-remover-mern-client-phi.vercel.app/" // agar dusra domain use kare
