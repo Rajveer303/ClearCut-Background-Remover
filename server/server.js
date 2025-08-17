@@ -88,9 +88,10 @@ await connectDB();
 //   "https://bg-remover-mern-x4gm.vercel.app"  // agar dusra domain use kare
 // ];
 const allowedOrigins = [
-    "http://localhost:5173",   // vite local
-    "https://bg-remover-mern-client-phi.vercel.app/" // agar dusra domain use kare
-  ];
+  "http://localhost:5173",   // vite local
+  "https://bg-remover-mern-client-phi.vercel.app/" // agar dusra domain use kare
+];
+
 // Initialize Middlewares
 app.use(express.json());
 
