@@ -8,7 +8,6 @@ const authUser = async (req, res, next) => {
 
         // getting token from headers
         const { token } = req.headers;
-        console.log("REQ.HEADERS.TOKEN:", token); 
         // checking token availability
         if (!token) {
             return res.json({ success: false, message: 'Not Authorized Login Again' })

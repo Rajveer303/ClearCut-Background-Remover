@@ -22,10 +22,9 @@ const AppContextProvider = (props) => {
     const loadCreditsData = async () => {
         try {
             const token = await getToken()
-            console.log("TOKEN:", token)
             // const { data } = await axios.get(`${backendUrl}/api/user/credits`, { headers: { token } })
             const { data } = await axios.get(backendUrl + '/api/user/credits', {
-                headers: { token }
+                headers: { token : token }
               })
             if (data.success) {
                 setCredit(data.credits)
@@ -54,7 +53,7 @@ const AppContextProvider = (props) => {
             const formData = new FormData()
             image && formData.append('image', image)
 
-            const { data } = await axios.post(backendUrl + '/api/image/remove-bg', formData, { headers: { token } })
+            const { data } = await axios.post(backendUrl + '/api/image/remove-bg', formData, { headers: { token: token } })
 
             if (data.success) {
                 setResultImage(data.resultImage)
