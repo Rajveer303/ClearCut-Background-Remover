@@ -1,14 +1,33 @@
 import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema({
-  clerkId: { type: String, required: true, unique: true },
-  email: String,
-  firstName: String,
-  lastName: String,
-  photo: String,
-  creditBalance: { type: Number, default: 5 }
-});
+const userSchema = new mongoose.Schema(
+  {
+    clerkId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    email: {
+      type: String,
+      required: true,
+    },
+    firstName: {
+      type: String,
+      required: true,
+    },
+    lastName: {
+      type: String,
+      required: true,
+    },
+    photo: {
+      type: String,
+    },
+    creditBalance: {
+      type: Number,
+      default: 5, // 👈 new users get free credits
+    },
+  },
+  { timestamps: true }
+);
 
-const userModel = mongoose.models.user || mongoose.model("user", userSchema);
-
-export default userModel;
+export default mongoose.model("User", userSchema);

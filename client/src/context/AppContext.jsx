@@ -1,189 +1,58 @@
-
-import { useAuth, useClerk, useUser } from "@clerk/clerk-react";
+import React, { createContext, useState, useEffect } from "react";
 import axios from "axios";
-import { createContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { useAuth } from "@clerk/clerk-react";
 
+// ✅ Context create + export
 export const AppContext = createContext();
 
-const AppContextProvider = (props) => {
-  const [credit, setCredit] = useState(0); // Initialize with 0 instead of false
-  const [image, setImage] = useState(false);
-  const [resultImage, setResultImage] = useState(false);
-
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
-  const navigate = useNavigate();
-
-<<<<<<< HEAD
-    const loadCreditsData = async () => {
-        try {
-            const token = await getToken()
-            // const { data } = await axios.get(`${backendUrl}/api/user/credits`, { headers: { token } })
-            const { data } = await axios.get(backendUrl + '/api/user/credits', {
-                headers: { token : token }
-              })
-            if (data.success) {
-                setCredit(data.credits)
-            }
-        } catch (error) {
-            console.log(error)
-            toast.error(error.message)
-=======
+const AppProvider = ({ children }) => {
   const { getToken } = useAuth();
-  const { isSignedIn } = useUser();
-  const { openSignIn } = useClerk();
+  const [credits, setCredits] = useState(0);
 
+  // Load credits from backend
   const loadCreditsData = async () => {
     try {
       const token = await getToken();
-
-      if (!token) {
-        toast.error("Authentication token not found");
-        return;
-      }
-
-      const response = await axios.get(backendUrl + `/api/user/credits`, {
-        headers: {
-          token: token,
-        },
+      const res = await axios.get("/api/user/credits", {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
-      console.log("response :>> ", response);
-
-      if (response.data.success) {
-        setCredit(response.data.userCredits);
-      } else {
-        console.warn("Failed to load credits:", response.data.message);
-        setCredit(0);
-        toast.warning(response.data.message);
-      }
-    } catch (error) {
-      console.error("Credits error:", error);
-      setCredit(0);
-
-      // More specific error handling
-      if (error.response?.status === 404) {
-        toast.error(
-          "User account not found. Please ensure your account is properly set up."
-        );
-      } else if (error.response?.status === 401) {
-        toast.error("Authentication failed. Please try logging in again.");
-      } else {
-        toast.error(error.response?.data?.message || "Failed to load credits");
-      }
+      console.log("Credits API response:", res.data);
+      setCredits(res.data.credits);
+    } catch (err) {
+      console.error("Failed to load credits:", err.message);
     }
   };
 
-  const removeBg = async (image) => {
+  // 🔥 Background Removal Function
+  const removeBg = async (file) => {
     try {
-      if (!isSignedIn) {
-        return openSignIn();
-      }
-      setImage(image);
-      setResultImage(false);
-
-      navigate("/result");
-
       const token = await getToken();
 
       const formData = new FormData();
-      image && formData.append("image", image);
+      formData.append("image", file);
 
-      const { data } = await axios.post(
-        backendUrl + "/api/image/remove-bg",
-        formData,
-        { headers: { token } }
-      );
+      const res = await axios.post("/api/remove-bg", formData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-      if (data.success) {
-        setResultImage(data.resultImage);
-        data.creditBalance && setCredit(data.creditBalance);
-      } else {
-        toast.error(data.message);
-        data.creditBalance && setCredit(data.creditBalance);
-        if (data.creditBalance === 0) {
-          navigate("/buy");
->>>>>>> 4f72bd1 (Initial commit: added Clerk & Razorpay API code)
-        }
-      }
-    } catch (error) {
-      console.log("error :>> ", error);
-      toast.error(error.message);
+      console.log("removeBg result:", res.data);
+      return res.data; // processed image URL/base64
+    } catch (err) {
+      console.error("Background removal failed:", err.message);
     }
   };
 
-  const value = {
-    credit,
-    setCredit,
-    loadCreditsData,
-    backendUrl,
-    image,
-    setImage,
-    removeBg,
-    resultImage,
-    setResultImage,
-  };
+  useEffect(() => {
+    loadCreditsData();
+  }, []);
 
   return (
-    <AppContext.Provider value={value}>{props.children}</AppContext.Provider>
+    <AppContext.Provider value={{ credits, loadCreditsData, removeBg }}>
+      {children}
+    </AppContext.Provider>
   );
 };
 
-<<<<<<< HEAD
-            if (!isSignedIn) {
-                return openSignIn()
-            }
-
-            setResultImage(false)
-            setImage(image)
-
-            navigate('/result')
-
-            const token = await getToken()
-
-            const formData = new FormData()
-            image && formData.append('image', image)
-
-            const { data } = await axios.post(backendUrl + '/api/image/remove-bg', formData, { headers: { token: token } })
-
-            if (data.success) {
-                setResultImage(data.resultImage)
-                data.creditBalance && setCredit(data.creditBalance)
-            } else {
-                toast.error(data.message)
-                data.creditBalance && setCredit(data.creditBalance)
-                if (data.creditBalance === 0) {
-                    navigate('/buy')
-                }
-            }
-
-        } catch (error) {
-            console.log(error)
-            toast.error(error.message)
-        }
-
-    }
-
-    const value = {
-        image, setImage,
-        backendUrl,
-        removeBG,
-        loadCreditsData,
-        resultImage, setResultImage,
-        credit
-    }
-
-    return (
-        <AppContext.Provider value={value}>
-            {props.children}
-        </AppContext.Provider>
-    )
-
-}
-
-export default AppContextProvider
-=======
-export default AppContextProvider;
->>>>>>> 4f72bd1 (Initial commit: added Clerk & Razorpay API code)
+// ✅ Default export provider, named export context
+export { AppProvider as default };
