@@ -1,14 +1,17 @@
-import express from 'express'
-import { userCredits, paymentRazorpay, verifyRazorpay, clerkWebhooks, paymentStripe, verifyStripe } from '../controllers/UserController.js'
-import authUser from '../middlewares/auth.js'
+import express from "express";
+import {
+  clerkWebhooks,
+  paymentRazorpay,
+  userCredits,
+  verifyRazorPay,
+} from "../controllers/UserController.js";
+import authUser from "../middlewares/auth.js";
 
-const userRouter = express.Router()
+const useRouter = express.Router();
 
-userRouter.post('/webhooks', clerkWebhooks)
-userRouter.get('/credits', authUser, userCredits)
-userRouter.post('/pay-razor', authUser, paymentRazorpay)
-userRouter.post('/verify-razor', verifyRazorpay)
-userRouter.post("/pay-stripe", authUser, paymentStripe)
-userRouter.post("/verify-stripe", authUser, verifyStripe)
+useRouter.post("/webhooks", clerkWebhooks);
+useRouter.get("/credits", authUser, userCredits);
+useRouter.post("/pay-razor", authUser, paymentRazorpay);
+useRouter.post("/verify-razor", verifyRazorPay);
 
-export default userRouter
+export default useRouter;
